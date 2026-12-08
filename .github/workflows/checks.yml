@@ -1,0 +1,70 @@
+# The AGENTS.md "before you finish" gate, automated: types, lint, build.
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx eslint .
+      - run: npm test
+      - run: npx next build
+        env:
+          # Build needs the publishable pair to exist; real values are set at
+          # the host. These are shape-valid placeholders only.
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_placeholder
+
+  # Visual regression snapshots of `ItemRow` and `AddItemForm`, rendered from
+  # a static fixture at /dev/visual. Deliberately its own job rather than more
+  # steps on `checks`:
+  #
+  #   - it must run inside the pinned Playwright image (baselines are bound to
+  #     one exact image's font set — a different Linux image shifts layout by
+  #     ~22px of height), and there is no reason to drag tsc/eslint/build into
+  #     that container;
+  #   - running in parallel keeps the added time off the critical path that
+  #     `next build` already occupies.
+  #
+  # The image tag must match `@playwright/test` in package.json exactly; bump
+  # the two together. See playwright.config.ts and AGENTS.md.
+  visual:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The harness route is prerendered as static content, so the snapshots
+      # test the production build — the one that actually ships.
+      - run: npx next build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_placeholder
+      - run: npx playwright test
+      # On failure this holds the actual/expected/diff triple, which is the
+      # whole point — a red build should say what moved, not just that
+      # something did.
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore

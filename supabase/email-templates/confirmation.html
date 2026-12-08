@@ -1,0 +1,116 @@
+<!--
+  Confirmation email — the only auth email this app actually sends.
+  (Checked against src/: signUp() is the sole caller of an emailing auth
+  method; invite/magic-link/recovery/email-change and every notification
+  template are configured in Supabase but never triggered by this codebase,
+  so they're left on the stock default rather than branded and left to rot.)
+
+  This is a full, self-contained document, table-based with every style
+  inlined, because Supabase sends this exact markup as the whole email body —
+  there's no surrounding layout to inherit from, and Outlook's rendering
+  engine ignores <style> blocks and most modern CSS. Open this file directly
+  in a browser to preview it.
+
+  {{ .ConfirmationURL }} is untouched — that's the live link Supabase
+  generates from signUp()'s emailRedirectTo, and re-typing it would break
+  the confirm flow.
+
+  To ship: paste this into Supabase Dashboard → Authentication → Emails →
+  Confirm signup, replacing the body. Subject can stay "Confirm your email
+  address" or become e.g. "Confirm your email for We Pack Together".
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light only" />
+<meta name="supported-color-schemes" content="light" />
+<title>Confirm your email address</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f3f0e8; color:#20282d;">
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+    One tap and you're in — then straight to your trip.
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f0e8" style="background-color:#f3f0e8;">
+    <tr>
+      <td align="center" style="padding:40px 16px;">
+        <table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" style="width:480px; max-width:100%;">
+
+          <!-- Wordmark. Text, not an image — most clients block remote
+               images by default, and the confirmation link is the one thing
+               in this email that must never depend on anything loading. -->
+          <tr>
+            <td align="center" style="padding-bottom:28px;">
+              <span style="font-family:Newsreader,Georgia,'Times New Roman',serif; font-size:17px; font-weight:600; color:#20282d; letter-spacing:0.2px;">
+                We Pack Together
+              </span>
+            </td>
+          </tr>
+
+          <!-- Card -->
+          <tr>
+            <td bgcolor="#ffffff" style="background-color:#ffffff; border:1px solid #b7bfc1; padding:36px 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="padding-bottom:8px;">
+                    <span style="font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:22px; font-weight:700; color:#20282d;">
+                      Confirm your email address
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding-bottom:26px;">
+                    <span style="font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:14.5px; line-height:1.6; color:#59666d;">
+                      One tap and you're in — then straight to your trip.
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="padding-bottom:26px;">
+                    <!--[if mso]>
+                    <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ .ConfirmationURL }}" style="height:46px;v-text-anchor:middle;width:220px;" arcsize="50%" fillcolor="#4f7085" stroke="f">
+                    <w:anchorlock/>
+                    <center style="color:#ffffff;font-family:sans-serif;font-size:15px;font-weight:600;">Confirm email address</center>
+                    </v:roundrect>
+                    <![endif]-->
+                    <!--[if !mso]><!-- -->
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block; background-color:#4f7085; color:#ffffff; font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:15px; font-weight:600; text-decoration:none; padding:13px 28px; border-radius:999px;">
+                      Confirm email address
+                    </a>
+                    <!--<![endif]-->
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <span style="font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace; font-size:12px; line-height:1.6; color:#656f74;">
+                      Button not working? Paste this into your browser:<br />
+                      <a href="{{ .ConfirmationURL }}" style="color:#3b596b; word-break:break-all;">{{ .ConfirmationURL }}</a>
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td align="center" style="padding-top:28px;">
+              <span style="font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; font-size:12px; line-height:1.7; color:#656f74;">
+                Sent because you signed up at whobringswhat.app. No marketing,<br />
+                no newsletters — this is the only reason we'd email you.<br />
+                Didn't sign up? Ignore this and nothing happens.<br /><br />
+                <a href="{{ .SiteURL }}/trust" style="color:#656f74; text-decoration:underline;">How we treat your stuff</a>
+                &nbsp;·&nbsp;
+                <a href="mailto:hello@wepacktogether.com" style="color:#656f74; text-decoration:underline;">hello@wepacktogether.com</a>
+              </span>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

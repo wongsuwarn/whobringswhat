@@ -1,0 +1,80 @@
+# Replays every migration on a fresh, throwaway Postgres and runs the SQL
+# tests in supabase/migration-tests/ (see its README).
+#
+# Plain Postgres 17 plus supabase/migration-tests/supabase_shim.sql, which is
+# what those tests were written and first passed against (14 Nov 2026). It
+# doesn't need the Supabase CLI or the local stack from PR #269, and it never
+# touches the linked project: there are no secrets here, and the runners
+# connect only to WBW_THROWAWAY_DB_URL (the job's own service container), with
+# every PG* variable cleared, and refuse any database the "Provision" step
+# below hasn't marked disposable (supabase/migration-tests/throwaway_guard.sh).
+name: migration-tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/migration-tests/**"
+      - ".github/workflows/migration-tests.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "supabase/migration-tests/**"
+      - ".github/workflows/migration-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The job runs inside the same Postgres image as the database, so psql
+    # matches the server's major version (the runner's own psql is older).
+    container: postgres:17
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          # Throwaway container credential, not a secret.
+          POSTGRES_PASSWORD: throwaway
+          POSTGRES_DB: wbw_throwaway
+        # -h 127.0.0.1: during initialization the image runs a temporary
+        # server on the Unix socket only, so a socket probe can report ready
+        # before the real server listens on TCP, which is what the job uses.
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d wbw_throwaway"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # Throwaway container credential, not a secret. No PG* variables on
+      # purpose: the runners take the target from this URL only.
+      WBW_THROWAWAY_DB_URL: postgresql://postgres:throwaway@db:5432/wbw_throwaway
+      WBW_THROWAWAY_DB: "yes"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Server version
+        run: psql -X -At -d "$WBW_THROWAWAY_DB_URL" -c "select version()"
+      # The explicit provisioning mark the runners require before any write:
+      # set here, on the database this job's service container just created,
+      # and nowhere else.
+      - name: Provision (mark the service database disposable)
+        run: psql -X -q -v ON_ERROR_STOP=1 -d "$WBW_THROWAWAY_DB_URL" -c "comment on database wbw_throwaway is 'wbw-disposable-migration-tests'"
+      # A private per-run token file (mktemp: mode 600) passed explicitly to
+      # both runners, so 0128 can check it runs on the database this run's
+      # 0127 step initialized.
+      - name: Per-run token file
+        run: echo "WBW_THROWAWAY_TOKEN_FILE=$(mktemp)" >> "$GITHUB_ENV"
+      # Shim, then 0001..0126 (each in one transaction), then 0127 with its
+      # transaction, UNDO and concurrency tests.
+      - name: 0127 (and every migration before it)
+        run: bash supabase/migration-tests/0127/apply_all.sh
+      # 0128 on the same database, with its UNDO round trip.
+      - name: 0128
+        run: bash supabase/migration-tests/0128/run_after_0127.sh

@@ -1,0 +1,3 @@
+# The original JoinListPreview category fallback contained a literal NUL,
+# which made Git hide this now-text-only component's first real diff as binary.
+src/components/JoinListPreview.tsx diff

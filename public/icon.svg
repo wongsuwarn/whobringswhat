@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- "Every course covered": one plate, four wedges, four weights of one
+       colour, knocked out of a damson square. Same geometry as
+       src/lib/brand-mark.ts (Logo.tsx, apple-icon.tsx, the OG cards) and
+       src/app/favicon.ico — change one, change all. -->
+  <rect width="96" height="96" rx="20" fill="#6e2f50"/>
+  <g transform="translate(16 16)" fill="#f6f0e6">
+    <path d="M30 30H4A26 26 0 0 1 30 4Z"/>
+    <path d="M34 30V4A26 26 0 0 1 60 30Z" opacity="0.74"/>
+    <path d="M34 34H60A26 26 0 0 1 34 60Z" opacity="0.54"/>
+    <path d="M30 34V60A26 26 0 0 1 4 34Z" opacity="0.86"/>
+  </g>
+</svg>

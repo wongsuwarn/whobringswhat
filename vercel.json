@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/ops-snapshot",
+      "schedule": "0 6 * * *"
+    }
+  ]
+}

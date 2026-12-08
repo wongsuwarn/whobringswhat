@@ -1,0 +1,693 @@
+@import "tailwindcss";
+
+/*
+ * Weather Slate + Ruled Plan — the one whole-site brand foundation approved
+ * 2026-08-06. Warm graph paper and white working sheets; slate for identity
+ * and action; Newsreader at first contact and named gatherings; Hanken for
+ * work; IBM Plex Mono for state captions and codes.
+ *
+ * Colour carries meaning and the meanings are fixed:
+ *   slate  — the brand; interactive, primary actions, "you"
+ *   ok     — someone has committed; done; safe
+ *   rust   — the group still has a gap; needs a human decision
+ *   dashed — an offer on the table, or deliberately out of play
+ * Nothing else should introduce a competing accent colour.
+ *
+ * Light theme only — every surface below is designed against a light canvas
+ * and there are no dark counterparts, so a `prefers-color-scheme: dark`
+ * override would half-invert the UI. (Tailwind v4 emits utilities inside
+ * @layer, and unlayered author CSS beats layered CSS regardless of
+ * specificity, so a stray body{background} rule here would silently defeat
+ * the bg-* class set on <body>.)
+ */
+
+@theme {
+  /* Warm open paper with white working sheets. The approved foundation
+     supersedes the older Kit List neutrals except for canvas-deep: its Field
+     echo value remains the separately-approved #eceeea. */
+  --color-canvas: #f3f0e8;
+  --color-canvas-deep: #eceeea;
+  --color-surface: #ffffff;
+  --color-hairline: #d6d9d7;
+  --color-hairline-strong: #b7bfc1;
+  --color-grid: rgb(79 112 133 / 7%);
+  /* Text-field and choice outlines on dinner forms. */
+  --color-field: #848d91;
+
+  /* Near-monochrome working ink. Both muted values retain AA contrast at
+     their small app-text sizes rather than using translucent text. */
+  --color-ink: #20282d;
+  --color-muted: #59666d;
+  --color-faint: #656f74;
+
+  /* Weather Slate — brand identity, actions and "you". The historical token
+     names stay in place so existing composition inherits the new foundation
+     without a mechanical class-name rewrite. */
+  --color-pine: #4f7085;
+  --color-pine-deep: #3b596b;
+  --color-pine-soft: #e1e9ed;
+
+  /* The Who Brings What mark's own colour. Never rescoped, so the mark is
+     damson in the header of every page, camping trips included. */
+  --color-brand: #6e2f50;
+
+  /* Completion green — commitments, done, safe. */
+  --color-ok: #2e7d4c;
+  --color-ok-soft: #e3f0e5;
+  --color-ok-deep: #256b3d;
+
+  /* Amber-rust — an unresolved gap or offer requiring a decision. */
+  --color-amber: #8a5b20;
+  --color-amber-soft: #f6ecd8;
+  --color-amber-line: #d6bd98;
+  --color-amber-deep: #744914;
+
+  /* Destructive red — delete affordances and their confirmation only. */
+  --color-danger: #b83a34;
+  --color-danger-soft: #fae6e3;
+
+  /* The exact three-role type boundary: Newsreader only for first contact
+     and named gatherings; Hanken Grotesk for all working UI; IBM Plex Mono
+     for state captions, structural labels and capability codes. */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans:
+    "Hanken Grotesk", "Hanken Grotesk Fallback", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Container radius is 0 everywhere — this system draws with rules, not
+     card borders. `rounded-lg` (controls) and `rounded-full` (pills) are
+     untouched; these are the two names actually used for container
+     surfaces (`rounded-xl`/`rounded-2xl`). Every control site that used to
+     sit on this scale was reclassified onto `rounded-lg`/`rounded-full`
+     (report §5.4/§8, slice 2), so no stand-in rule is needed for either. */
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+
+  /* ------------------------------------------------------------------
+   * MARKETING-ONLY EXTRAS — the public front door only (`/`,
+   * `/how-it-works`): its own paper ground name, plus the one full-bleed
+   * dark band, neither of which the authenticated app has an equivalent
+   * of. Everything else the marketing pages draw with (rules, quiet ink,
+   * amber/ok text weight) now shares the app's own tokens above —
+   * `--color-hairline`/`--color-faint`/`--color-amber-deep`/
+   * `--color-ok-deep` — after the slice-8 tidy-up retired the
+   * marketing-only duplicates (`--color-quiet`, `--color-rule`,
+   * `--color-amber-ink`, `--color-ok-ink`) that slice 1's token move had
+   * already converged onto identical values. `font-display` now carries
+   * Newsreader at the approved first-contact boundary; Hanken remains the
+   * working face everywhere else. Only the type scale and the tokens below
+   * remain marketing-only.
+   * ------------------------------------------------------------------ */
+
+  /* Marketing keeps semantic aliases for its paper object and dark pacing
+     band while sharing the whole-site foundation values above. */
+  --color-paper: #f3f0e8;
+  --color-paper-deep: #e7e8e4;
+  --color-board: #202c33;
+  --color-rule-board: #42535c;
+  --color-quiet-board: #c0c4c2;
+  --color-rule-strong: #9da9ad;
+
+  /* Six type steps with one ratio, replacing the old page's ten sizes with
+     none. Fluid, so a phone and a 1440 desktop are the same design. */
+  --text-display: clamp(2.5rem, 6vw, 4.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.022em;
+  --text-statement: clamp(1.75rem, 3.4vw, 2.6rem);
+  --text-statement--line-height: 1.04;
+  --text-statement--letter-spacing: -0.018em;
+  --text-entry: clamp(1.25rem, 1.9vw, 1.5rem);
+  --text-entry--line-height: 1.12;
+  --text-entry--letter-spacing: -0.012em;
+  --text-lead: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem);
+  --text-lead--line-height: 1.55;
+  --text-read: 1rem;
+  --text-read--line-height: 1.6;
+  --text-aside: 0.875rem;
+  --text-aside--line-height: 1.55;
+}
+
+/* Tailwind v4 folds an opacity modifier on a static hex to a literal
+   (`bg-canvas/60` → a literal `#rrggbbaa`), so those sites don't follow a
+   plain `@theme` value the way every un-modified utility does — this was
+   true under the temporary `.kit-app` scope and stays true now that these
+   are the base tokens. Enumerated in full: 8 sites across 5 utilities, on
+   the two tokens with an opacity-modifier usage anywhere in the app
+   (canvas, hairline) — hairline-strong and faint have none. */
+.bg-canvas\/40 {
+  background-color: color-mix(in srgb, var(--color-canvas) 40%, transparent);
+}
+.bg-canvas\/50 {
+  background-color: color-mix(in srgb, var(--color-canvas) 50%, transparent);
+}
+.bg-canvas\/60 {
+  background-color: color-mix(in srgb, var(--color-canvas) 60%, transparent);
+}
+.bg-hairline\/60 {
+  background-color: color-mix(
+    in srgb,
+    var(--color-hairline) 60%,
+    transparent
+  );
+}
+.bg-hairline\/70 {
+  background-color: color-mix(
+    in srgb,
+    var(--color-hairline) 70%,
+    transparent
+  );
+}
+
+/* Newsreader Variable, normal wght 400–700. It is intentionally loaded only
+   when the narrow display role appears; latin-ext follows on demand for a
+   gathering name with accented glyphs. SIL OFL 1.1 — Newsreader-OFL.txt. */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/newsreader-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/newsreader-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* IBM Plex Mono is reserved for state captions, structural labels and codes.
+   These compact latin subsets cover the vocabulary those surfaces use. */
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono-latin-600.woff2") format("woff2");
+}
+
+/* Hanken Grotesk Variable, wght 400–800 in one file. SIL Open Font License
+   1.1 — public/fonts/HankenGrotesk-OFL.txt.
+
+   Two subsets with `unicode-range`, not one merged file, because this face
+   now sets *body* copy and not only headings: latin (34 KB) is the one the
+   preload warms and every page draws, while latin-ext (19 KB) exists for
+   the accented characters a real member name or item can carry ("Łukasz")
+   and is fetched only if a page actually contains one. A merged file would
+   put that 19 KB on every route to serve the rare page. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/hanken-grotesk-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/hanken-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Metric-matched fallback so the swap doesn't shift layout. The overrides
+   are measured against the real face, never guessed — without them a 5rem
+   headline reflows on font load and CLS, currently 0, stops being 0. Since
+   Hanken remains the working body face, so this guards the largest layout
+   surface in the product and was measured on a body-length sentence rather
+   than a heading alone.
+
+   Two rules, not one with a `font-weight: 400 800` range: `src` is a
+   static `local()` resource, not a variable font, so a single ranged rule
+   makes the browser believe this one face already covers the bold end and
+   skips faux-bold synthesis — every heading (600 or 700) then renders as
+   plain unbolded Helvetica in the fallback state, worse than no fix at
+   all. Splitting by weight, each pinned to its own real local face, is
+   what the real variable woff2 gets for free from a single rule.
+
+   Measured live with `canvas.measureText` at 100px over a mixed
+   body-and-name sample (Chrome, macOS), after confirming via a `local()`
+   probe that each name below actually resolves rather than silently
+   falling through:
+
+     regular  Hanken 6809.00 / Helvetica     6884.38  → size-adjust 98.90%
+     bold     Hanken 6903.62 / Helvetica Bold 7259.33 → size-adjust 95.10%
+
+   Arial and Arial Bold measured within 0.01% of the Helvetica pair, so one
+   size-adjust per rule is correct for whichever of the two resolves.
+   Hanken's own metrics are a clean 1.000 em ascent / 0.300 em descent, and
+   each override below is that metric divided by its rule's size-adjust —
+   so ascent-override x size-adjust lands back on 1.000 in both rules and a
+   400 line box and a 700 line box match the real face and each other. A
+   600 request resolves against the 700 rule (CSS weight-matching picks the
+   nearest heavier face); Hanken 600 measured 0.46% narrower than the value
+   below, which is inside the noise. Re-measure both rules the same way if
+   the face changes. */
+@font-face {
+  font-family: "Hanken Grotesk Fallback";
+  font-weight: 400;
+  src: local("Helvetica"), local("Arial");
+  size-adjust: 98.9%;
+  ascent-override: 101.11%;
+  descent-override: 30.33%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Hanken Grotesk Fallback";
+  font-weight: 700;
+  src: local("Helvetica Bold"), local("Arial Bold");
+  size-adjust: 95.1%;
+  ascent-override: 105.15%;
+  descent-override: 31.55%;
+  line-gap-override: 0%;
+}
+
+/* Working copy is Hanken everywhere. The graph grid belongs only to open
+   paper; white sheets and working rows continue to cover it naturally. */
+body {
+  font-family: var(--font-sans);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Public pages paint their own paper wrapper over body, so repeat the same
+   foundation texture there without changing their composition. */
+.kit-page {
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------------------------------------------------------------------
+ * DAMSON & LINEN — the shared-meal palette, scoped.
+ *
+ * Plain linen ground and white working sheets, like a cloth and the cards
+ * set on it; damson for identity and action. It applies only where a page
+ * carries a `.dinner` marker: dinners themselves, the front door (`/`,
+ * `/how-it-works`), the auth pages, both join doors and the guest page.
+ * Camping and every other trip keep the Weather Slate values above, grid
+ * included. Keyed on `body:has()` rather than the marker itself so the
+ * body ground, the app header and the footer — all outside the page's own
+ * wrapper — change with it.
+ *
+ * Same fixed meanings as above: damson for "you"/action, green for
+ * committed, rust for a gap, dashed for an offer or an unpromised idea.
+ * --------------------------------------------------------------------- */
+body:has(.dinner) {
+  --color-canvas: #f6f0e6;
+  --color-canvas-deep: #ede4d6;
+  --color-hairline: #e2d8ca;
+  --color-hairline-strong: #bfb2a3;
+  --color-grid: transparent;
+  /* 3.89:1 on white, 3.43:1 on linen. */
+  --color-field: #8c7f72;
+
+  --color-ink: #2b2226;
+  --color-muted: #5c5256;
+  --color-faint: #665c60;
+
+  --color-pine: #6e2f50;
+  --color-pine-deep: #552340;
+  --color-pine-soft: #f3e6ec;
+
+  --color-ok: #2b7647;
+
+  --color-paper: #f6f0e6;
+  --color-paper-deep: #ede4d6;
+  --color-board: #2e2027;
+  --color-rule-board: #5a4550;
+  --color-quiet-board: #d3c6cb;
+  --color-rule-strong: #a99a8b;
+}
+
+/* Tailwind v4's Preflight sets `button { cursor: default }` to match the
+   native browser default, where v3 set `cursor: pointer` — so every button
+   in this app silently lost its hand cursor at the v4 move, except the
+   handful carrying an ad-hoc `cursor-pointer` utility. This is Tailwind's
+   own documented restoration (upgrade guide, "Buttons use the default
+   cursor"), and it belongs in `@layer base` so a deliberate `cursor-*`
+   utility — which compiles into the later `utilities` layer — still wins
+   over it.
+
+   `:not(:disabled)` is load-bearing: a hand cursor on a control that can't
+   be activated is a worse lie than no hand cursor at all. `SubmitButton`
+   disables itself while its form is pending, so this fires in normal use,
+   not just on edge cases. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The small uppercase labels that title sections and chips. */
+.stencil {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------
+ * MARKETING MOTION
+ *
+ * One idea only: things FILL IN. A name arrives against an item, a coverage
+ * bar fills, a rule draws across. Nothing slides in because sliding is
+ * available, nothing moves that isn't saying "this got answered".
+ *
+ * Three gates, and the order matters:
+ *   1. The finished state is what the HTML renders. These rules only ever
+ *      take it away (`from`) and give it back (`to`). So with JavaScript
+ *      off — a permanent invariant in this project — or with an engine that
+ *      doesn't know `animation-timeline`, the page is simply already
+ *      resolved. There is no frozen mid-state to get stuck in.
+ *   2. `@supports (animation-timeline: view())` — scroll-driven, no JS, no
+ *      IntersectionObserver, no main-thread work.
+ *   3. `prefers-reduced-motion: no-preference` — the existing inversion in
+ *      this file: motion is opted INTO, never overridden back off.
+ *
+ * New class names only; no Tailwind utility is redefined, so the unlayered-
+ * author-CSS caveat above doesn't bite.
+ * --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* ── ON LOAD ────────────────────────────────────────────────────────
+   * Deliberately OUTSIDE the `@supports` gate below. These are ordinary
+   * time-based animations on elements that are already in view, so there is
+   * nothing to gate on: `animation-timeline` support has no bearing on them,
+   * and requiring it would have meant Safari and Firefox silently getting no
+   * hero at all. (`.lands` was inside the gate until the 2026-08-01 polish
+   * pass; its own comment always said it was load-timed.) */
+
+  /* The hero list, on load rather than on scroll — it is already in view, so
+     a view() timeline would never run. */
+  .lands {
+    animation: land 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: calc(var(--row, 0) * 90ms + 120ms);
+  }
+
+  /* ── THE HERO SENTENCE, ON LOAD ─────────────────────────────────────
+   * One shot, about a second and a half, and then it is over: the tent's dot
+   * takes ink (240–760ms), the coverage meter fills to two of three
+   * (600–1110ms), and the mallet's ring arrives last and stays empty
+   * (1120–1500ms). The sequence ends on the thing that isn't sorted, which
+   * is the sentence's point; the empty ring is never animated towards being
+   * filled, because that would be the page lying about the product.
+   *
+   * Every `to` below is byte-identical to what the HTML renders, so the
+   * finished sentence is the resting state in every direction — no JS, no
+   * scroll dependency, reduced motion opts the whole block out. */
+  .ink-fills {
+    animation: ink-fill 0.52s cubic-bezier(0.2, 0.7, 0.3, 1) 0.24s both;
+  }
+
+  .seg-fills-in {
+    animation: seg-fill 0.34s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+    animation-delay: calc(0.6s + var(--seg, 0) * 0.17s);
+  }
+
+  .ring-lands {
+    animation: ring-land 0.38s cubic-bezier(0.2, 0.7, 0.3, 1) 1.12s both;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* An item's answer arriving: the claimant chip, the "covered" word. */
+    .fills-in {
+      animation: fill-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 26%;
+    }
+
+    /* A rule drawing itself across, left to right. Used on the section
+       dividers so the page reads as being written rather than laid out. */
+    .rule-draws {
+      animation: rule-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+
+    /* One coverage segment filling. Staggered per segment by inline
+       `--seg` so "need 3, two covered" lands in order, then stops —
+       honestly, on two of three. */
+    .seg-fills {
+      animation: seg-fill linear both;
+      animation-timeline: view();
+      animation-range: entry calc(12% + var(--seg, 0) * 5%) cover
+        calc(24% + var(--seg, 0) * 5%);
+    }
+
+    /* ── THE NIGHT-BEFORE BAND ─────────────────────────────────────────
+     * The section's argument, performed in its own order: the four questions
+     * land one at a time (`--step`), and only once they have does the list
+     * beside them settle. Stagger is by `animation-range` offset, never
+     * `animation-delay` — a delay is a duration, and a progress-based
+     * timeline has none. */
+    .chat-lands {
+      animation: land linear both;
+      animation-timeline: view();
+      animation-range: entry calc(8% + var(--step, 0) * 7%) cover
+        calc(18% + var(--step, 0) * 7%);
+    }
+
+    /* Both ends in `cover` rather than the `entry … cover` pair the bubbles
+       use, and measured rather than guessed: the answering list is a much
+       taller box than a chat bubble, so an `entry`-relative start made it
+       finish settling while the fourth question was still only half there —
+       the reply arriving before the last of the confusion.
+       Stacked (below `md:`, where the band's grid is one column) the thread
+       is already *above* the list, so the order needs no help and the list
+       can settle as it arrives; holding it back there only produced an empty
+       frame sitting under its own label in the middle of a phone screen. */
+    .band-settles {
+      animation: land linear both;
+      animation-timeline: view();
+      animation-range: cover calc(8% + var(--step, 0) * 6%) cover
+        calc(26% + var(--step, 0) * 6%);
+    }
+
+    /* Side by side from `md:`, so now the sequence has to be enforced. */
+    @media (min-width: 48rem) {
+      .band-settles {
+        animation-range: cover calc(26% + var(--step, 0) * 6%) cover
+          calc(44% + var(--step, 0) * 6%);
+      }
+    }
+
+    /* The spine's colour change isn't motion, so it isn't gated on this
+       media query (see below) — but easing it is. */
+    .spine-n {
+      transition: color 180ms linear;
+    }
+  }
+}
+
+/* ── THE NUMBERED SPINE ──────────────────────────────────────────────
+ * The entry numbers stick to the top of the viewport (Tailwind classes on
+ * the element itself) and go to ink while stuck, so the dark number is the
+ * entry you are reading. "Is it stuck?" is a question CSS can now answer
+ * directly, which is why this is a scroll-state container query and not a
+ * scroll-progress animation: a `view()` range can only guess in percentages,
+ * and the right percentage depends on how tall the entry is — on the short
+ * ones two numbers lit at once.
+ *
+ * Deliberately NOT inside `prefers-reduced-motion: no-preference`, unlike
+ * everything above: a colour that tracks where you are is a wayfinding
+ * state, the same kind of thing as a focus ring, not motion to be spared.
+ * Only the easing above is. Engines without scroll-state containers render
+ * the quiet number and nothing is missing.
+ * ------------------------------------------------------------------- */
+@supports (container-type: scroll-state) {
+  .spine-slot {
+    container-type: scroll-state;
+  }
+
+  @container scroll-state(stuck: top) {
+    .spine-n {
+      color: var(--color-ink);
+    }
+  }
+}
+
+@keyframes fill-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes seg-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* An empty ring taking ink. `to` is `bg-muted` with no ring, which is what
+   the covered mark renders as — the animation only removes it and puts it
+   back. */
+@keyframes ink-fill {
+  from {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-hairline-strong);
+  }
+  to {
+    background-color: var(--color-muted);
+    box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0);
+  }
+}
+
+/* The mallet's ring arriving — and not filling. */
+@keyframes ring-land {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The just-added item's row briefly pulses twice to draw the eye when
+   AddedItemBanner's link is clicked — a wayfinding cue (same reasoning as
+   the numbered spine's stuck-state colour above), not decorative motion, so
+   it isn't gated behind `prefers-reduced-motion: no-preference`. Reduced
+   motion still gets a highlight, just a near-instant one instead of two
+   eased pulses. */
+@keyframes item-row-flash {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  50% {
+    background-color: var(--color-ok-soft);
+  }
+}
+.animate-item-row-flash {
+  animation: item-row-flash 0.6s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-item-row-flash {
+    animation-duration: 0.15s;
+  }
+}
+
+/* Visible focus on the marketing pages. The app mostly leaves this to the
+   browser default; on a warm paper ground that default is a thin, low-
+   contrast ring, and a front door that a keyboard user can't track is a poor
+   expression of "respect for the user". The action colour (`pine`) at 2px
+   with an offset, matching
+   the one component in the app that already defines its own
+   (`ItemRow`'s quantity control). Scoped to `.kit-page`, so the
+   authenticated app's focus behaviour is untouched. No `border-radius` here
+   on purpose — the outline already follows each element's own radius, and
+   setting one would square off the pill CTA. */
+.kit-page a:focus-visible,
+.kit-page button:focus-visible {
+  outline: 2px solid var(--color-pine);
+  outline-offset: 3px;
+}
+
+/* The action colour on the dark band is too quiet; the ring goes paper
+   there. */
+.kit-band a:focus-visible,
+.kit-band button:focus-visible {
+  outline-color: var(--color-paper);
+}
+
+
+/* ---------------------------------------------------------------------
+ * CROSS-DOCUMENT VIEW TRANSITIONS
+ *
+ * The at-rule itself is NOT here — it is rendered per page by
+ * `ViewTransitionOptIn` (src/components/ViewTransitionOptIn.tsx), because
+ * `@view-transition` is document-level and this file is loaded by every
+ * screen in the app. Read that file's comment first; it carries the
+ * reasoning, including why the authenticated app must never opt in.
+ *
+ * What lives here is only the part that is safe to state globally: the name
+ * that lets the mark morph rather than crossfade, and the reduced-motion
+ * override. A `view-transition-name` on an element that is never part of a
+ * transition does nothing at all, so `.vt-brand` is inert everywhere the
+ * opt-in isn't rendered.
+ * --------------------------------------------------------------------- */
+.vt-brand {
+  view-transition-name: brand-mark;
+}
+
+/* Motion is opted into everywhere else in this file; a cross-document
+   transition is the one place it can't be, since the old document's snapshot
+   is already taken by the time this rule is read. So it is opted back OUT
+   here instead — zero-duration leaves the browser's own instant swap, which
+   is exactly what a reduced-motion user would have got with no transition
+   at all. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

@@ -1,0 +1,60 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# playwright visual regression — only `*-linux.png` baselines are committed,
+# generated inside the pinned container (AGENTS.md, "Before you finish").
+# A macOS run writes `*-darwin.png` files that CI can never use; ignoring
+# them is what stops a local run quietly adding a second, unusable baseline
+# set to the repo.
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+e2e/**/*-darwin.png
+e2e/**/*-win32.png
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# supabase CLI local state
+supabase/.temp
+
+# throwaway proof/experiment scripts against the live database — never
+# committed, per AGENTS.md's Migrations section
+/scratch

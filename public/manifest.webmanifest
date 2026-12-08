@@ -1,0 +1,17 @@
+{
+  "name": "Who Brings What",
+  "short_name": "Who Brings",
+  "description": "Plan who brings what to a shared meal.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f0e6",
+  "theme_color": "#6e2f50",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

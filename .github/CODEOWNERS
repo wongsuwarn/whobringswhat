@@ -1,0 +1,30 @@
+# Changes to these paths need @wongsuwarn's approval before merging.
+
+# CI, workflows and this file
+/.github/                @wongsuwarn
+
+# Database: migrations, migration tests, email templates (migrations stay human-only)
+/supabase/               @wongsuwarn
+
+# Dependencies and build/deploy config
+/package.json            @wongsuwarn
+/package-lock.json       @wongsuwarn
+/next.config.ts          @wongsuwarn
+/vercel.json             @wongsuwarn
+/tsconfig.json           @wongsuwarn
+/eslint.config.mjs       @wongsuwarn
+/postcss.config.mjs      @wongsuwarn
+/.gitignore              @wongsuwarn
+/.gitattributes          @wongsuwarn
+
+# Test setup
+/vitest.config.mts       @wongsuwarn
+/playwright.config.ts    @wongsuwarn
+
+# Scripts that CI or builds may run
+/scripts/                @wongsuwarn
+
+# Instructions for coding agents
+/AGENTS.md               @wongsuwarn
+/CLAUDE.md               @wongsuwarn
+/.claude/                @wongsuwarn
