@@ -78,3 +78,6 @@ jobs:
       # 0128 on the same database, with its UNDO round trip.
       - name: 0128
         run: bash supabase/migration-tests/0128/run_after_0127.sh
+      # 0129, 0130, and any later migration, then the grant-matrix assertions.
+      - name: 0130 (and remaining migrations)
+        run: bash supabase/migration-tests/0130/run_after_0128.sh
