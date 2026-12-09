@@ -1,0 +1,29 @@
+name: commit-emails
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  commit-emails:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Only allow-listed emails in the PR's commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          allowed='^(cursoragent@cursor\.com|noreply@github\.com|([0-9]+\+)?wongsuwarn-bot@users\.noreply\.github\.com|([0-9]+\+)?wongsuwarn@users\.noreply\.github\.com)$'
+          bad=0
+          for c in $(git rev-list "$BASE..$HEAD"); do
+            for e in $( { git log -1 --format='%ae%n%ce' "$c"; git log -1 --format='%(trailers:key=Co-authored-by,valueonly)' "$c" | sed -n 's/.*<\(.*\)>.*/\1/p'; } | sort -u ); do
+              if ! printf '%s' "$e" | grep -Eiq "$allowed"; then
+                echo "::error::Commit $c has an author, committer or co-author email outside the allow-list (not printed, logs are public)."
+                bad=1
+              fi
+            done
+          done
+          exit $bad
