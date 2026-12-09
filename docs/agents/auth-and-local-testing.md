@@ -22,8 +22,10 @@ path in local dev.
   — `smtp.resend.com`, sending as `hello@wepacktogether.com` — so
   confirmation mail reaches real invitees, not just project-team addresses;
   the project's rate limit is 30 emails/hour. Don't turn off "Confirm
-  email" to test: there is one Supabase project, so that would change
-  sign-up for the live site. For second accounts, use
+  email" to test on the live project: Vercel Production uses that
+  project, so that would change sign-up for the live site. Every Preview
+  build (each PR, and `main` itself) uses a separate staging project.
+  For second accounts, use
   `+tag` plus-addresses of the founder's email (`FOUNDER_EMAIL`), or a test account
   confirmed directly. Fastest of all when a script (not the browser) can
   create a plus-address test account: sign up, then confirm it directly with
