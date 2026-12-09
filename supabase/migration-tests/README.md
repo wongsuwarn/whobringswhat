@@ -10,6 +10,7 @@ holes the migrations close.
 | --- | --- | --- |
 | `0127/` | `apply_all.sh` → `test_0127.sql`, transaction tests X1–X3, concurrency tests C0–C3, UNDO round trip | `0127_join_via_code_needs_recent_resolve.sql` |
 | `0128/` | `run_after_0127.sh` → `test_0128.sql`, UNDO round trip | `0128_preview_by_invite_code_no_postcode.sql` |
+| `0130/` | `run_after_0128.sh` → applies 0129 then 0130 (and any later file), `test_0130.sql` grant matrix | `0130_advisor_grants.sql` |
 
 `supabase_shim.sql` stands in for the bits of Supabase a plain Postgres lacks
 (the `anon`/`authenticated` roles, `auth.uid()`, `auth.users`, …).
@@ -52,6 +53,7 @@ export WBW_THROWAWAY_DB=yes
 export WBW_THROWAWAY_TOKEN_FILE="$(mktemp)"   # new for each run
 bash supabase/migration-tests/0127/apply_all.sh
 bash supabase/migration-tests/0128/run_after_0127.sh
+bash supabase/migration-tests/0130/run_after_0128.sh
 docker stop wbw-throwaway
 ```
 
@@ -64,12 +66,12 @@ non-zero exit.
 The local Supabase stack from PR #269 (`wpt-localdb`) isn't needed: these run
 on plain Postgres.
 
-CI runs both scripts in that order on every PR that touches
+CI runs the three scripts in that order on every PR that touches
 `supabase/migrations/` or this folder (`.github/workflows/migration-tests.yml`,
 Postgres 17 in a throwaway service container that the job marks disposable
 right after it starts, with a per-run token file from `mktemp`). The build-up step replays only migrations below 0127,
-then 0127 and 0128 themselves; a later migration needs its own runner step
-there to be replayed.
+then 0127 and 0128 themselves; `0130/run_after_0128.sh` then replays every
+remaining file (0129, 0130, …). A later migration is picked up by that step.
 
 ## Last results
 
